@@ -5,7 +5,7 @@ HOST_PORT := 8000
 CONTAINER_PORT := 80
 SHELL := /usr/bin/env bash
 
-.PHONY: instructions install build dev test
+.PHONY: instructions install build dev test stop
 .PHONY: clean startover rm-containers rm-images fix-owner fix-perms folders
 
 instructions:
@@ -14,10 +14,10 @@ instructions:
 	-@ echo -e "\tmake dev\n"
 
 dev: folders rm-containers
-	docker-compose up dev
+	docker compose up dev
 
 test:
-	docker-compose run --rm --user="$(shell id -u):$(shell id -g)" cli vendor/bin/phpunit ./tests/
+	docker compose run --rm --user="$(shell id -u):$(shell id -g)" cli vendor/bin/phpunit ./tests/
 
 build: folders install
 	@echo "Building Docker image"
@@ -26,15 +26,21 @@ build: folders install
 
 install:
 	@echo "Installing dependencies"
-	@docker-compose run --rm --user="$(shell id -u):$(shell id -g)" composer install
+	@docker compose run --rm --user="$(shell id -u):$(shell id -g)" composer install
 
 upgrade:
 	@echo "Upgrading dependencies"
-	@docker-compose run --rm --user="$(shell id -u):$(shell id -g)" composer upgrade
+	@docker compose run --rm --user="$(shell id -u):$(shell id -g)" composer upgrade
 
 outdated:
 	@echo "Outdated dependencies"
-	@docker-compose run --rm --user="$(shell id -u):$(shell id -g)" composer outdated
+	@docker compose run --rm --user="$(shell id -u):$(shell id -g)" composer outdated
+
+stop:
+	@echo "Stopping containers..."
+	-@ docker compose stop
+	-@ docker container ls -q -f "status=running" -f "label=com.docker.compose.project=$(SERVICE_ID)" | xargs -r docker container stop
+	@echo "Containers have been stopped"
 
 startover: clean fix-owner
 	sudo rm -Rf ./vendor/ ./public/index.php ./public/cms/ ./public/wp-content/
@@ -43,7 +49,7 @@ clean: rm-containers rm-images
 
 rm-containers:
 	@echo "Removing containers..."
-	-@ docker-compose down --remove-orphans
+	-@ docker compose down --remove-orphans
 	@echo "Killing running containers"
 	-@ docker container ls -aq -f "status=running" -f "label=com.webdeveric.wp-starter.service-id=$(SERVICE_ID)" | xargs -I {} docker container kill {}
 	@echo "Removing exited containers"
@@ -71,5 +77,5 @@ fix-perms: folders
 
 dump-db:
 	-@ echo "Dumping DB..."
-	-@ docker-compose exec db mysqldump -u wp -pwp wp --skip-comments -r /docker-entrypoint-initdb.d/wp-starter.sql > /dev/null
+	-@ docker compose exec db mysqldump -u wp -pwp wp --skip-comments -r /docker-entrypoint-initdb.d/wp-starter.sql > /dev/null
 	-@ echo "Done!"

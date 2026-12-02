@@ -13,6 +13,11 @@
 
   <rule ref="PSR2"/>
 
+  <!-- WordPress plugin files declare symbols and register hooks in the same file. -->
+  <rule ref="PSR1.Files.SideEffects">
+    <exclude-pattern>*/packages/*</exclude-pattern>
+  </rule>
+
   <rule ref="PSR2.Methods.MethodDeclaration.Underscore">
     <type>error</type>
   </rule>

@@ -21,7 +21,7 @@
   ],
   "scripts": {
     "test": "phpunit --colors=always --coverage-text",
-    "md": "phpmd 'packages,tests' text phpmd.xml",
+    "md": "phpmd analyze packages tests --format text --ruleset phpmd.xml",
     "phpcbf": "phpcbf",
     "phpcs": "phpcs",
     "phpmd": "phpmd",
@@ -101,7 +101,7 @@
     "wpackagist-plugin/recently-edited-content-widget": "^0.3.2"
   },
   "require-dev": {
-    "phpmd/phpmd": "^2.6.0",
+    "phpmd/phpmd": "^3.0.0",
     "phpunit/phpunit": "^13.0.5",
     "squizlabs/php_codesniffer": "^4.0.1",
     "webdeveric/http-api-debug": "dev-master",
